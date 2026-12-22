@@ -789,7 +789,13 @@
     if (savedCustomCards === null) localStorage.setItem("vocabCustomCards", JSON.stringify(customCards));
     let cards = [...levelCards[currentLevel], ...customCards];
     let learned = Number(localStorage.getItem("vocabLearned") || 12);
-    let currentCard = 0;
+    const savedStudyState = JSON.parse(localStorage.getItem("vocabStudyState") || "null");
+    const hasSavedCardIndex = savedStudyState &&
+      savedStudyState.level === currentLevel &&
+      Number.isSafeInteger(savedStudyState.cardIndex) &&
+      savedStudyState.cardIndex >= 0;
+    let currentCard = hasSavedCardIndex ? savedStudyState.cardIndex : 0;
+    let studySessionRestored = false;
     let dailyWordRevealed = false;
     let vocabularyRequestId = 0;
     const storedDailyGoal = Number(localStorage.getItem("vocabDailyGoal"));
@@ -927,6 +933,14 @@
     let dailyWord = getDailyWord();
     let dailyProgress = getTodayProgress();
     let dailyWordCompletions = getTodayDailyWordCompletions();
+    dailyWordRevealed = Boolean(
+      savedStudyState &&
+      savedStudyState.level === currentLevel &&
+      savedStudyState.dailyWordDate === getLocalDateKey(new Date()) &&
+      dailyWord &&
+      savedStudyState.dailyWord === dailyWord.word &&
+      savedStudyState.dailyWordRevealed
+    );
 
     function showView(viewId) {
       document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
@@ -934,11 +948,41 @@
       document.querySelectorAll(".nav-button").forEach(button => {
         button.classList.toggle("active", button.dataset.view === viewId);
       });
+      saveStudyState();
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function saveStudyState() {
+      const activeView = document.querySelector(".view.active");
+      const flashcard = document.getElementById("flashcard");
+      localStorage.setItem("vocabStudyState", JSON.stringify({
+        level: currentLevel,
+        cardIndex: currentCard,
+        word: cards.length ? cards[currentCard % cards.length].word : null,
+        view: activeView && activeView.id === "study" ? "study" : "home",
+        flipped: Boolean(flashcard && flashcard.classList.contains("flipped")),
+        dailyWord: dailyWord ? dailyWord.word : null,
+        dailyWordDate: getLocalDateKey(new Date()),
+        dailyWordRevealed
+      }));
+    }
+
+    function restoreStudySession() {
+      if (studySessionRestored || !levelCards[currentLevel].length) return;
+      studySessionRestored = true;
+      if (!hasSavedCardIndex || !savedStudyState || savedStudyState.view !== "study") return;
+      const savedWordIndex = savedStudyState.word
+        ? cards.findIndex(card => card.word === savedStudyState.word)
+        : -1;
+      currentCard = savedWordIndex >= 0 ? savedWordIndex : currentCard % cards.length;
+      renderCard();
+      showView("study");
+      if (savedStudyState.flipped) flipCard();
     }
 
     function selectLevel(level) {
       if (!levels.includes(level)) return;
+      studySessionRestored = true;
       currentLevel = level;
       localStorage.setItem("vocabLevel", currentLevel);
       cards = [...levelCards[currentLevel], ...customCards];
@@ -948,6 +992,7 @@
       renderLevel();
       renderDailyWord();
       updateStats();
+      saveStudyState();
       showToast(`Level set to ${currentLevel}`);
       downloadSelectedLevel();
     }
@@ -1018,12 +1063,14 @@
 
         if (currentLevel !== requestedLevel) return;
         cards = [...levelCards[currentLevel], ...customCards];
+        if (cards.length) currentCard %= cards.length;
         dailyWordRevealed = false;
         dailyWord = getDailyWord();
         setVocabularyStatus(`${words.length.toLocaleString()} words downloaded and saved on this device.`, false);
         refreshButton.textContent = "Refresh list";
         renderDailyWord();
         updateStats();
+        restoreStudySession();
       } catch (error) {
         if (currentLevel !== requestedLevel) return;
         const message = existingWords.length
@@ -1196,6 +1243,7 @@
       if (!dailyWordRevealed) {
         dailyWordRevealed = true;
         renderDailyWord();
+        saveStudyState();
         loadDailyWordDefinition();
         return;
       }
@@ -1207,6 +1255,7 @@
       markWordLearnedToday(dailyWord.word);
       updateStats();
       renderDailyWord();
+      saveStudyState();
       showToast("Today's word learned");
     }
 
@@ -1215,8 +1264,9 @@
         showToast("Download this level's words before practicing");
         return;
       }
+      studySessionRestored = true;
+      currentCard %= cards.length;
       showView("study");
-      currentCard = 0;
       renderCard();
     }
 
@@ -1230,11 +1280,16 @@
       document.getElementById("cardDefinitionStatus").textContent = "";
       document.getElementById("retryCardDefinitionButton").hidden = true;
       document.getElementById("cardPosition").textContent = `Card ${(currentCard % cards.length) + 1} of ${cards.length}`;
+      document.getElementById("startPracticeButton").textContent = currentCard
+        ? "Continue practice"
+        : "Start today's practice";
+      saveStudyState();
     }
 
     function flipCard() {
       const flashcard = document.getElementById("flashcard");
       flashcard.classList.toggle("flipped");
+      saveStudyState();
       if (flashcard.classList.contains("flipped")) loadCurrentCardDefinition();
     }
 
@@ -1285,6 +1340,9 @@
       document.getElementById("levelDeckIcon").textContent = currentLevel.charAt(0);
       document.getElementById("startPracticeButton").disabled = !cards.length;
       document.getElementById("levelDeckButton").disabled = !cards.length;
+      document.getElementById("startPracticeButton").textContent = currentCard
+        ? "Continue practice"
+        : "Start today's practice";
       document.getElementById("weekMessage").textContent = `You've learned ${learned} words so far.`;
       renderDailyGoal();
     }
@@ -1306,9 +1364,11 @@
       showView("home");
     });
 
+    window.addEventListener("pagehide", saveStudyState);
     renderLevel();
     updateStats();
     renderDailyWord();
+    restoreStudySession();
     downloadSelectedLevel(false);
   </script>
 </body>
