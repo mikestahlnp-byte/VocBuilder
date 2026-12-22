@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f2">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Vocab">
+  <title>Vocabulary Builder</title>
+  <style>
+    :root {
+      --ink: #19211d;
+      --muted: #68736d;
+      --paper: #f7f7f2;
+      --card: #ffffff;
+      --green: #2f7d59;
+      --green-soft: #dceadf;
+      --yellow: #f1c85b;
+      --peach: #f1a482;
+      --line: #e5e7df;
+      --shadow: 0 12px 32px rgba(31, 48, 38, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 560px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top) 20px calc(92px + env(safe-area-inset-bottom));
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      letter-spacing: -.02em;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--ink);
+      color: white;
+      font-family: Georgia, serif;
+      font-size: 21px;
+    }
+
+    .icon-button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: white;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .view { display: none; animation: rise .25s ease; }
+    .view.active { display: block; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin: 8px 0 20px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 38px;
+      line-height: 1.08;
+      letter-spacing: -.035em;
+    }
+
+    .hero {
+      border-radius: 28px;
+      background: var(--green);
+      color: white;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .hero h2 {
+      margin: 12px 0 4px;
+      font-family: Georgia, serif;
+      font-size: 36px;
+    }
+
+    .hero p { color: rgba(255,255,255,.78); }
+
+    .streak {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.18);
+      margin: 22px 0 18px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 42%;
+      border-radius: inherit;
+      background: var(--yellow);
+      transition: width .35s ease;
+    }
+
+    .daily-target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 16px;
+      color: rgba(255,255,255,.85);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .daily-target-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .daily-target-controls button {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 12px;
+      background: rgba(255,255,255,.13);
+      color: white;
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .daily-target-controls input {
+      width: 64px;
+      height: 38px;
+      padding: 4px;
+      border: 1px solid rgba(255,255,255,.3);
+      border-radius: 12px;
+      background: rgba(255,255,255,.13);
+      color: white;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .primary {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 17px;
+      background: white;
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 26px 0 12px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -.02em;
+    }
+
+    .level-picker {
+      padding: 18px;
+      margin: 0 0 18px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: white;
+    }
+
+    .level-picker-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .level-picker-head strong { font-size: 16px; }
+    .level-picker-head span { color: var(--muted); font-size: 12px; }
+
+    .vocabulary-download {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .download-status {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .download-status.error { color: #a34032; }
+
+    .level-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .level-option {
+      min-height: 46px;
+      padding: 10px 8px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .level-option[aria-pressed="true"] {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+      box-shadow: inset 0 0 0 1px var(--green);
+    }
+
+    .word-day {
+      padding: 20px;
+      margin-bottom: 18px;
+      border: 1px solid #eee2bb;
+      border-radius: 22px;
+      background: #fff9e9;
+    }
+
+    .word-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .word-day-head .eyebrow { color: #79622b; }
+    .word-day-date { color: var(--muted); font-size: 12px; font-weight: 700; }
+
+    .word-day-word-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .word-day-word {
+      margin: 0 0 4px;
+      font-family: Georgia, serif;
+      font-size: 30px;
+      letter-spacing: -.03em;
+    }
+
+    .word-day-pronunciation { color: var(--muted); font-size: 14px; }
+    .word-day-definition { margin: 14px 0 6px; line-height: 1.45; }
+    .word-day-example { margin: 0; color: var(--muted); font-family: Georgia, serif; font-style: italic; }
+    .word-day-status, .definition-status { color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .word-day-retry, .definition-retry { margin-top: 8px; }
+
+    .speak-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .speak-button svg { width: 18px; height: 18px; }
+    .card-front .speak-button { margin-bottom: 18px; }
+
+    .daily-action {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+    }
+
+    .daily-action:disabled { cursor: default; opacity: .72; }
+
+    .text-button {
+      border: 0;
+      background: none;
+      color: var(--green);
+      font-weight: 800;
+    }
+
+    .deck-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .deck {
+      min-height: 132px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--card);
+      padding: 16px;
+      text-align: left;
+      box-shadow: 0 6px 18px rgba(31,48,38,.04);
+    }
+
+    .deck-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: var(--green-soft);
+      margin-bottom: 14px;
+    }
+
+    .deck strong { display: block; margin-bottom: 5px; }
+    .deck span { color: var(--muted); font-size: 13px; }
+
+    .nav {
+      position: fixed;
+      z-index: 20;
+      left: 50%;
+      bottom: 0;
+      width: min(560px, 100%);
+      height: calc(76px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: start;
+      padding: 10px 18px env(safe-area-inset-bottom);
+      background: rgba(247,247,242,.94);
+      border-top: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .nav-button {
+      border: 0;
+      background: transparent;
+      color: #9aa39e;
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .nav-button svg { width: 23px; height: 23px; }
+    .nav-button.active { color: var(--green); }
+
+    .study-wrap { padding-top: 22px; }
+
+    .study-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .study-top button {
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: 18px;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      perspective: 1000px;
+    }
+
+    .card-inner {
+      position: absolute;
+      inset: 0;
+      transition: transform .55s cubic-bezier(.2,.75,.25,1);
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .card-inner { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      background: white;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px;
+      text-align: center;
+    }
+
+    .card-back {
+      transform: rotateY(180deg);
+      background: #edf4ee;
+    }
+
+    .word {
+      font-family: Georgia, serif;
+      font-size: 44px;
+      letter-spacing: -.04em;
+      margin-bottom: 10px;
+    }
+
+    .pronunciation { color: var(--muted); margin-bottom: 26px; }
+    .definition { max-width: 340px; font-size: 21px; line-height: 1.45; }
+    .example { color: var(--muted); font-family: Georgia, serif; font-style: italic; margin-top: 18px; }
+
+    .study-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .answer {
+      min-height: 56px;
+      border-radius: 17px;
+      border: 1px solid var(--line);
+      background: white;
+      font-weight: 800;
+    }
+
+    .answer.good {
+      border: 0;
+      background: var(--green);
+      color: white;
+    }
+
+    .form-card {
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: white;
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      margin: 14px 0 7px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      color: var(--ink);
+      padding: 14px;
+      outline: none;
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+    input:focus, textarea:focus { border-color: var(--green); }
+
+    .toast {
+      position: fixed;
+      z-index: 50;
+      left: 50%;
+      bottom: calc(88px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      background: var(--ink);
+      color: white;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 800;
+      transition: .25s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .stat {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat strong { display: block; font-size: 22px; margin-bottom: 3px; }
+    .stat span { color: var(--muted); font-size: 12px; }
+
+    .source-credit {
+      margin: 14px 2px 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .source-credit a { color: var(--green); }
+
+    @media (max-width: 380px) {
+      .app { padding-left: 14px; padding-right: 14px; }
+      h1 { font-size: 34px; }
+      .flashcard { height: 400px; }
+      .word { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">V</div>
+        <span>Vocab</span>
+      </div>
+      <button class="icon-button" aria-label="Open profile" onclick="showView('progress')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.4-4.2 4-6 8-6s6.6 1.8 8 6"></path>
+        </svg>
+      </button>
+    </header>
+
+    <section id="home" class="view active">
+      <div class="eyebrow">Monday, December 21</div>
+      <h1>Build your<br>word power.</h1>
+
+      <section class="level-picker" aria-labelledby="levelTitle">
+        <div class="level-picker-head">
+          <strong id="levelTitle">Choose your level</strong>
+          <span>Words are cached; meanings load as needed</span>
+        </div>
+        <div class="level-options" role="group" aria-label="Vocabulary level">
+          <button class="level-option" type="button" data-level="Elementary" aria-pressed="false" onclick="selectLevel('Elementary')">Elementary</button>
+          <button class="level-option" type="button" data-level="Intermediate" aria-pressed="false" onclick="selectLevel('Intermediate')">Intermediate</button>
+          <button class="level-option" type="button" data-level="Upper-Intermediate" aria-pressed="false" onclick="selectLevel('Upper-Intermediate')">Upper-Intermediate</button>
+          <button class="level-option" type="button" data-level="Advanced" aria-pressed="false" onclick="selectLevel('Advanced')">Advanced</button>
+        </div>
+        <div class="vocabulary-download">
+          <p class="download-status" id="vocabularyStatus" role="status" aria-live="polite">Downloading your level's word list…</p>
+          <button class="text-button" type="button" id="refreshWordsButton" onclick="downloadSelectedLevel(true)">Refresh</button>
+        </div>
+      </section>
+
+      <section class="word-day" aria-labelledby="wordDayTitle">
+        <div class="word-day-head">
+          <span class="eyebrow" id="wordDayTitle">Word of the day</span>
+          <span class="word-day-date" id="wordDayDate"></span>
+        </div>
+        <div class="word-day-word-row">
+          <h2 class="word-day-word" id="wordDayWord"></h2>
+          <button class="speak-button" id="wordDayListenButton" type="button" aria-label="Hear the word of the day" onclick="speakWord(dailyWord.word)" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"></path></svg>
+            <span>Listen</span>
+          </button>
+        </div>
+        <div class="word-day-pronunciation" id="wordDayPronunciation"></div>
+        <div id="wordDayDetails" hidden>
+          <p class="word-day-definition" id="wordDayDefinition"></p>
+          <p class="word-day-example" id="wordDayExample"></p>
+          <p class="word-day-status" id="wordDayDefinitionStatus" role="status" aria-live="polite"></p>
+          <button class="text-button word-day-retry" id="retryDailyDefinitionButton" type="button" onclick="loadDailyWordDefinition()" hidden>Retry definition</button>
+        </div>
+        <button class="daily-action" id="dailyWordAction" type="button" onclick="advanceDailyWord()" disabled>Waiting for word list</button>
+      </section>
+
+      <article class="hero">
+        <div class="hero-head">
+          <div>
+            <div class="eyebrow" style="color:rgba(255,255,255,.65)">Daily goal</div>
+            <h2 id="dailyGoalSummary">0 / 15</h2>
+            <p id="dailyGoalMessage">15 words left today</p>
+          </div>
+          <div class="streak"><span>🔥</span><span id="streakCount">7</span></div>
+        </div>
+        <div class="daily-target-row">
+          <label for="dailyGoalInput" style="color:inherit;font-size:13px;margin:0">Words per day</label>
+          <div class="daily-target-controls">
+            <button type="button" aria-label="Decrease daily word goal" onclick="adjustDailyGoal(-1)">−</button>
+            <input id="dailyGoalInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Words per day" onchange="setDailyGoalFromInput()">
+            <button type="button" aria-label="Increase daily word goal" onclick="adjustDailyGoal(1)">+</button>
+          </div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <button class="primary" id="startPracticeButton" onclick="startStudy()" disabled>Start today's practice</button>
+      </article>
+
+      <div class="section-head">
+        <h2>Your decks</h2>
+        <button class="text-button" onclick="showView('add')">+ Add word</button>
+      </div>
+      <div class="deck-row" id="deckRow">
+        <button class="deck" id="levelDeckButton" onclick="startStudy()" disabled>
+          <div class="deck-icon" id="levelDeckIcon">E</div>
+          <strong id="levelDeckTitle">Elementary vocabulary</strong>
+          <span id="everydayCount">24 cards</span>
+        </button>
+      </div>
+      <p class="source-credit">
+        Word levels: <a href="https://github.com/openlanguageprofiles/olp-en-cefrj/blob/master/cefrj-vocabulary-profile-1.5.csv" target="_blank" rel="noreferrer">CEFR-J Vocabulary Profile 1.5 by Yukio Tono (TUFS)</a> and
+        <a href="https://github.com/openlanguageprofiles/olp-en-cefrj/blob/master/octanove-vocabulary-profile-c1c2-1.0.csv" target="_blank" rel="noreferrer">Octanove C1/C2 Profile</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>).
+        Definitions: <a href="https://dictionaryapi.dev/" target="_blank" rel="noreferrer">Free Dictionary API</a> and <a href="https://en.wiktionary.org/" target="_blank" rel="noreferrer">Wiktionary</a>.
+      </p>
+    </section>
+
+    <section id="study" class="view study-wrap">
+      <div class="study-top">
+        <button aria-label="Back" onclick="showView('home')">‹</button>
+        <span class="eyebrow"><span id="studyLevel">Intermediate</span> · <span id="cardPosition">Card 1 of 5</span></span>
+        <button aria-label="More options">•••</button>
+      </div>
+      <article class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="card-inner">
+          <div class="card-face card-front">
+            <div class="word" id="frontWord">serendipity</div>
+            <div class="pronunciation" id="frontPronunciation">/ˌserənˈdipədē/</div>
+            <button class="speak-button" type="button" aria-label="Listen to this word" onclick="speakCurrentWord(event)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z"></path><path d="M15 9a5 5 0 0 1 0 6M18 6a9 9 0 0 1 0 12"></path></svg>
+              <span>Listen</span>
+            </button>
+            <div style="color:var(--muted);font-size:13px">Tap to reveal meaning</div>
+          </div>
+          <div class="card-face card-back">
+            <div class="eyebrow">Definition</div>
+            <div class="definition" id="backDefinition">A fortunate discovery made by chance.</div>
+            <div class="example" id="backExample">“Finding that tiny cafe was pure serendipity.”</div>
+            <p class="definition-status" id="cardDefinitionStatus" role="status" aria-live="polite"></p>
+            <button class="text-button definition-retry" id="retryCardDefinitionButton" type="button" onclick="retryCurrentDefinition()" hidden>Retry definition</button>
+          </div>
+        </div>
+      </article>
+      <div class="study-actions">
+        <button class="answer" onclick="nextCard(false)">Still learning</button>
+        <button class="answer good" onclick="nextCard(true)">Got it</button>
+      </div>
+    </section>
+
+    <section id="add" class="view">
+      <h1>Add a word</h1>
+      <form class="form-card" id="wordForm">
+        <label for="wordInput">Word</label>
+        <input id="wordInput" required placeholder="e.g. eloquent" autocomplete="off">
+        <label for="pronunciationInput">Pronunciation</label>
+        <input id="pronunciationInput" placeholder="e.g. /ˈeləkwənt/">
+        <label for="definitionInput">Definition</label>
+        <textarea id="definitionInput" required placeholder="What does it mean?"></textarea>
+        <label for="exampleInput">Example</label>
+        <textarea id="exampleInput" placeholder="Use it in a sentence"></textarea>
+        <button class="primary" type="submit" style="background:var(--green);color:white;margin-top:18px">Save word</button>
+      </form>
+    </section>
+
+    <section id="progress" class="view">
+      <h1>Your progress</h1>
+      <div class="stats-grid">
+        <div class="stat"><strong id="totalWords">29</strong><span>Words</span></div>
+        <div class="stat"><strong id="learnedWords">12</strong><span>Learned</span></div>
+        <div class="stat"><strong id="streakStat">7</strong><span>Day streak</span></div>
+      </div>
+      <article class="hero" style="background:#26352e">
+        <div class="eyebrow" style="color:rgba(255,255,255,.65)">This week</div>
+        <h2 style="font-size:32px">Keep the rhythm</h2>
+        <p id="weekMessage">You've learned 12 words in the last 7 days.</p>
+      </article>
+    </section>
+  </main>
+
+  <nav class="nav" aria-label="Main navigation">
+    <button class="nav-button active" data-view="home" onclick="showView('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-8 9 8"></path><path d="M5 10v10h14V10M9 20v-6h6v6"></path></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-button" data-view="study" onclick="startStudy()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+      <span>Practice</span>
+    </button>
+    <button class="nav-button" data-view="progress" onclick="showView('progress')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20V7"></path></svg>
+      <span>Progress</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast">Word saved</div>
+
+  <script>
+    const levels = ["Elementary", "Intermediate", "Upper-Intermediate", "Advanced"];
+    const savedLevel = localStorage.getItem("vocabLevel");
+    let currentLevel = levels.includes(savedLevel) ? savedLevel : "Intermediate";
+    const CEFRJ_CSV_URL = "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/cefrj-vocabulary-profile-1.5.csv";
+    const OCTANOVE_CSV_URL = "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/octanove-vocabulary-profile-c1c2-1.0.csv";
+    const DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+    const levelCards = {
+      "Elementary": loadCachedLevelWords("Elementary"),
+      "Intermediate": loadCachedLevelWords("Intermediate"),
+      "Upper-Intermediate": loadCachedLevelWords("Upper-Intermediate"),
+      "Advanced": loadCachedLevelWords("Advanced")
+    };
+    const sourceRequests = {};
+    const storedDefinitionCache = JSON.parse(localStorage.getItem("vocabDefinitionCache") || "null");
+    const definitionCache = storedDefinitionCache && typeof storedDefinitionCache === "object" && !Array.isArray(storedDefinitionCache)
+      ? storedDefinitionCache
+      : {};
+    const levelsWithLegacyCards = new Set(["curious", "eloquent", "meticulous", "resilient", "serendipity"]);
+    const savedCustomCards = localStorage.getItem("vocabCustomCards");
+    const legacyCardData = JSON.parse(localStorage.getItem("vocabCards") || "null") || [];
+    const legacyCards = Array.isArray(legacyCardData) ? legacyCardData : [];
+    const customCardData = savedCustomCards !== null
+      ? JSON.parse(savedCustomCards)
+      : legacyCards.filter(card => card && typeof card.word === "string" && !levelsWithLegacyCards.has(card.word.trim().toLocaleLowerCase()));
+    let customCards = Array.isArray(customCardData)
+      ? customCardData.filter(card => card && typeof card.word === "string" && typeof card.definition === "string")
+      : [];
+    if (savedCustomCards === null) localStorage.setItem("vocabCustomCards", JSON.stringify(customCards));
+    let cards = [...levelCards[currentLevel], ...customCards];
+    let learned = Number(localStorage.getItem("vocabLearned") || 12);
+    let currentCard = 0;
+    let dailyWordRevealed = false;
+    let vocabularyRequestId = 0;
+    const storedDailyGoal = Number(localStorage.getItem("vocabDailyGoal"));
+    let dailyGoal = Number.isSafeInteger(storedDailyGoal) && storedDailyGoal > 0 ? storedDailyGoal : 15;
+
+    function getLocalDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function loadCachedLevelWords(level) {
+      const saved = JSON.parse(localStorage.getItem(`vocabLevelWords:${level}`) || "null");
+      if (!Array.isArray(saved)) return [];
+      return saved
+        .filter(word => typeof word === "string" && /^[a-z]+(?:[-'][a-z]+)*$/i.test(word))
+        .map(word => ({ word }));
+    }
+
+    function parseCsvRow(line) {
+      const fields = [];
+      let field = "";
+      let quoted = false;
+      for (let index = 0; index < line.length; index++) {
+        const character = line[index];
+        if (character === '"') {
+          if (quoted && line[index + 1] === '"') {
+            field += '"';
+            index++;
+          } else {
+            quoted = !quoted;
+          }
+        } else if (character === "," && !quoted) {
+          fields.push(field);
+          field = "";
+        } else {
+          field += character;
+        }
+      }
+      fields.push(field);
+      return fields;
+    }
+
+    function wordsForLevel(csv, level) {
+      const cefrLevels = {
+        "Elementary": ["A1", "A2"],
+        "Intermediate": ["B1"],
+        "Upper-Intermediate": ["B2"],
+        "Advanced": ["C1", "C2"]
+      };
+      const targetLevels = new Set(cefrLevels[level]);
+      const words = new Set();
+      const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/);
+      for (const line of lines.slice(1)) {
+        if (!line) continue;
+        const [headword = "", , cefr = ""] = parseCsvRow(line);
+        const word = headword.trim().toLocaleLowerCase();
+        if (targetLevels.has(cefr.trim()) && /^[a-z]+(?:[-'][a-z]+)*$/.test(word)) {
+          words.add(word);
+        }
+      }
+      return [...words];
+    }
+
+    function shuffleWords(words) {
+      for (let index = words.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [words[index], words[swapIndex]] = [words[swapIndex], words[index]];
+      }
+      return words;
+    }
+
+    async function fetchVocabularyCsv(level, forceRefresh) {
+      const isAdvanced = level === "Advanced";
+      const sourceId = isAdvanced ? "octanove" : "cefrj";
+      const storageKey = `vocabSource:${sourceId}`;
+      const url = isAdvanced ? OCTANOVE_CSV_URL : CEFRJ_CSV_URL;
+      const cached = localStorage.getItem(storageKey);
+      if (cached && !forceRefresh) return cached;
+      if (sourceRequests[sourceId] && !forceRefresh) return sourceRequests[sourceId];
+
+      const request = (async () => {
+        const response = await fetch(url, { cache: forceRefresh ? "no-cache" : "default" });
+        if (!response.ok) throw new Error(`The word-list source returned HTTP ${response.status}.`);
+        const csv = await response.text();
+        if (!csv.startsWith("headword,pos,CEFR")) throw new Error("The downloaded word list had an unexpected format.");
+        localStorage.setItem(storageKey, csv);
+        return csv;
+      })();
+      if (!forceRefresh) sourceRequests[sourceId] = request;
+      try {
+        return await request;
+      } finally {
+        if (sourceRequests[sourceId] === request) delete sourceRequests[sourceId];
+      }
+    }
+
+    function getTodayProgress() {
+      const today = getLocalDateKey(new Date());
+      const saved = JSON.parse(localStorage.getItem("vocabDailyProgress") || "null");
+      if (saved && saved.date === today && Array.isArray(saved.words)) {
+        return { date: today, words: saved.words.filter(word => typeof word === "string") };
+      }
+      return { date: today, words: [] };
+    }
+
+    function getTodayDailyWordCompletions() {
+      const today = getLocalDateKey(new Date());
+      const saved = JSON.parse(localStorage.getItem("vocabDailyWordCompletions") || "null");
+      if (saved && saved.date === today && Array.isArray(saved.words)) {
+        return { date: today, words: saved.words.filter(word => typeof word === "string") };
+      }
+      return { date: today, words: [] };
+    }
+
+    function getDailyWord() {
+      const today = new Date();
+      const todayKey = getLocalDateKey(today);
+      const levelWordPool = levelCards[currentLevel];
+      if (!levelWordPool.length) return null;
+      const saved = JSON.parse(localStorage.getItem("vocabDailyWord") || "null");
+      if (saved && saved.date === todayKey && saved.level === currentLevel && saved.card &&
+          levelWordPool.some(card => card.word === saved.card.word)) {
+        return saved.card;
+      }
+
+      const localMidnightAsUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+      const dayNumber = Math.floor(localMidnightAsUtc / 86400000);
+      const card = levelWordPool[dayNumber % levelWordPool.length];
+      localStorage.setItem("vocabDailyWord", JSON.stringify({ date: todayKey, level: currentLevel, card }));
+      return card;
+    }
+
+    let dailyWord = getDailyWord();
+    let dailyProgress = getTodayProgress();
+    let dailyWordCompletions = getTodayDailyWordCompletions();
+
+    function showView(viewId) {
+      document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+      document.getElementById(viewId).classList.add("active");
+      document.querySelectorAll(".nav-button").forEach(button => {
+        button.classList.toggle("active", button.dataset.view === viewId);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectLevel(level) {
+      if (!levels.includes(level)) return;
+      currentLevel = level;
+      localStorage.setItem("vocabLevel", currentLevel);
+      cards = [...levelCards[currentLevel], ...customCards];
+      currentCard = 0;
+      dailyWordRevealed = false;
+      dailyWord = getDailyWord();
+      renderLevel();
+      renderDailyWord();
+      updateStats();
+      showToast(`Level set to ${currentLevel}`);
+      downloadSelectedLevel();
+    }
+
+    function setVocabularyStatus(message, isError) {
+      const status = document.getElementById("vocabularyStatus");
+      status.textContent = message;
+      status.classList.toggle("error", Boolean(isError));
+    }
+
+    function saveWordDetails(word, details) {
+      const key = word.trim().toLocaleLowerCase();
+      definitionCache[key] = details || { notFound: true };
+      const keys = Object.keys(definitionCache);
+      while (keys.length > 120) delete definitionCache[keys.shift()];
+      localStorage.setItem("vocabDefinitionCache", JSON.stringify(definitionCache));
+    }
+
+    async function fetchWordDetails(word) {
+      const key = word.trim().toLocaleLowerCase();
+      const cached = definitionCache[key];
+      if (cached) return cached.notFound ? null : cached;
+
+      const response = await fetch(`${DICTIONARY_API_URL}${encodeURIComponent(word)}`);
+      if (response.status === 404) {
+        saveWordDetails(word, null);
+        return null;
+      }
+      if (!response.ok) throw new Error(`Dictionary service returned HTTP ${response.status}.`);
+      const entries = await response.json();
+      const entry = Array.isArray(entries) ? entries.find(item => item && Array.isArray(item.meanings)) : null;
+      const definitions = entry ? entry.meanings.flatMap(meaning => meaning.definitions || []) : [];
+      const firstDefinition = definitions.find(item => item && item.definition);
+      if (!firstDefinition) {
+        saveWordDetails(word, null);
+        return null;
+      }
+
+      const details = {
+        definition: firstDefinition.definition,
+        example: definitions.find(item => item && item.example)?.example || "",
+        pronunciation: entry.phonetic || (entry.phonetics || []).find(item => item.text)?.text || ""
+      };
+      saveWordDetails(word, details);
+      return details;
+    }
+
+    async function downloadSelectedLevel(forceRefresh) {
+      const requestedLevel = currentLevel;
+      const requestId = ++vocabularyRequestId;
+      const refreshButton = document.getElementById("refreshWordsButton");
+      const existingWords = levelCards[requestedLevel];
+      if (existingWords.length && !forceRefresh) {
+        setVocabularyStatus(`${existingWords.length.toLocaleString()} words ready on this device.`, false);
+        refreshButton.textContent = "Refresh list";
+        refreshButton.disabled = false;
+        return;
+      }
+
+      setVocabularyStatus(`Downloading ${requestedLevel} words…`, false);
+      if (requestId === vocabularyRequestId) refreshButton.disabled = true;
+      try {
+        const csv = await fetchVocabularyCsv(requestedLevel, Boolean(forceRefresh));
+        const words = shuffleWords(wordsForLevel(csv, requestedLevel));
+        if (!words.length) throw new Error("No words were found for this level in the downloaded list.");
+        localStorage.setItem(`vocabLevelWords:${requestedLevel}`, JSON.stringify(words));
+        levelCards[requestedLevel] = words.map(word => ({ word }));
+
+        if (currentLevel !== requestedLevel) return;
+        cards = [...levelCards[currentLevel], ...customCards];
+        dailyWordRevealed = false;
+        dailyWord = getDailyWord();
+        setVocabularyStatus(`${words.length.toLocaleString()} words downloaded and saved on this device.`, false);
+        refreshButton.textContent = "Refresh list";
+        renderDailyWord();
+        updateStats();
+      } catch (error) {
+        if (currentLevel !== requestedLevel) return;
+        const message = existingWords.length
+          ? `Couldn't refresh the list. Using ${existingWords.length.toLocaleString()} saved words.`
+          : "Couldn't download this list. Check your connection and tap Retry.";
+        setVocabularyStatus(message, true);
+        refreshButton.textContent = existingWords.length ? "Refresh list" : "Retry";
+      } finally {
+        if (requestId === vocabularyRequestId) refreshButton.disabled = false;
+      }
+    }
+
+    async function loadDailyWordDefinition() {
+      if (!dailyWord) return;
+      const requestedWord = dailyWord.word;
+      const status = document.getElementById("wordDayDefinitionStatus");
+      const retryButton = document.getElementById("retryDailyDefinitionButton");
+      status.textContent = "Loading definition…";
+      retryButton.hidden = true;
+      try {
+        const details = await fetchWordDetails(requestedWord);
+        if (!dailyWord || dailyWord.word !== requestedWord) return;
+        if (!details) {
+          document.getElementById("wordDayDefinition").textContent = "No dictionary definition was found for this word.";
+          status.textContent = "You can add your own definition with + Add word.";
+          return;
+        }
+        Object.assign(dailyWord, details);
+        status.textContent = "";
+        renderDailyWord();
+      } catch (error) {
+        if (!dailyWord || dailyWord.word !== requestedWord) return;
+        status.textContent = "Could not load the definition. Check your connection and try again.";
+        retryButton.hidden = false;
+      }
+    }
+
+    async function loadCurrentCardDefinition() {
+      if (!cards.length) return;
+      const card = cards[currentCard % cards.length];
+      if (card.definition) return;
+      const status = document.getElementById("cardDefinitionStatus");
+      const retryButton = document.getElementById("retryCardDefinitionButton");
+      status.textContent = "Loading definition…";
+      retryButton.hidden = true;
+      try {
+        const details = await fetchWordDetails(card.word);
+        if (cards[currentCard % cards.length] !== card || !document.getElementById("flashcard").classList.contains("flipped")) return;
+        if (!details) {
+          document.getElementById("backDefinition").textContent = "No dictionary definition was found for this word.";
+          status.textContent = "You can add your own definition in the Add word form.";
+          return;
+        }
+        Object.assign(card, details);
+        document.getElementById("frontPronunciation").textContent = card.pronunciation || "";
+        document.getElementById("backDefinition").textContent = card.definition;
+        document.getElementById("backExample").textContent = card.example ? `“${card.example.replace(/[“”]/g, "")}”` : "";
+        status.textContent = "";
+      } catch (error) {
+        if (cards[currentCard % cards.length] !== card || !document.getElementById("flashcard").classList.contains("flipped")) return;
+        status.textContent = "Could not load the definition. Check your connection and try again.";
+        retryButton.hidden = false;
+      }
+    }
+
+    function retryCurrentDefinition() {
+      loadCurrentCardDefinition();
+    }
+
+    function renderLevel() {
+      document.querySelectorAll(".level-option").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.level === currentLevel));
+      });
+      document.getElementById("studyLevel").textContent = currentLevel;
+      document.getElementById("levelDeckTitle").textContent = `${currentLevel} vocabulary`;
+      document.getElementById("levelDeckIcon").textContent = currentLevel.charAt(0);
+    }
+
+    function getDailyWordCompletionKey() {
+      return `${currentLevel}|${dailyWord.word.trim().toLocaleLowerCase()}`;
+    }
+
+    function hasCompletedDailyWord() {
+      if (!dailyWord) return false;
+      if (dailyWordCompletions.date !== getLocalDateKey(new Date())) {
+        dailyWordCompletions = getTodayDailyWordCompletions();
+      }
+      return dailyWordCompletions.words.includes(getDailyWordCompletionKey());
+    }
+
+    function renderDailyWord() {
+      const listenButton = document.getElementById("wordDayListenButton");
+      const action = document.getElementById("dailyWordAction");
+      if (!dailyWord) {
+        document.getElementById("wordDayWord").textContent = "Waiting for word list…";
+        document.getElementById("wordDayPronunciation").textContent = "";
+        document.getElementById("wordDayDetails").hidden = true;
+        document.getElementById("wordDayDefinitionStatus").textContent = "";
+        document.getElementById("retryDailyDefinitionButton").hidden = true;
+        listenButton.disabled = true;
+        action.disabled = true;
+        action.textContent = "Waiting for word list";
+        return;
+      }
+      const isComplete = hasCompletedDailyWord();
+      document.getElementById("wordDayDate").textContent = new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric"
+      }).format(new Date());
+      document.getElementById("wordDayWord").textContent = dailyWord.word;
+      const cachedDetails = definitionCache[dailyWord.word.toLocaleLowerCase()];
+      document.getElementById("wordDayPronunciation").textContent = dailyWord.pronunciation || (cachedDetails && cachedDetails.pronunciation) || "";
+      document.getElementById("wordDayDefinition").textContent = dailyWord.definition || (cachedDetails && cachedDetails.definition) || "";
+      document.getElementById("wordDayDefinitionStatus").textContent = "";
+      document.getElementById("retryDailyDefinitionButton").hidden = true;
+      const example = document.getElementById("wordDayExample");
+      const exampleText = dailyWord.example || (cachedDetails && cachedDetails.example);
+      example.textContent = exampleText ? `“${exampleText.replace(/[“”]/g, "")}”` : "";
+      example.hidden = !exampleText;
+      document.getElementById("wordDayDetails").hidden = !dailyWordRevealed && !isComplete;
+
+      listenButton.disabled = false;
+      action.disabled = isComplete;
+      action.textContent = isComplete ? "Learned today ✓" : dailyWordRevealed ? "Mark as learned" : "Reveal meaning";
+    }
+
+    function renderDailyGoal() {
+      if (dailyProgress.date !== getLocalDateKey(new Date())) dailyProgress = getTodayProgress();
+      const wordsLearned = dailyProgress.words.length;
+      document.getElementById("dailyGoalInput").value = dailyGoal;
+      document.getElementById("dailyGoalSummary").textContent = `${wordsLearned} / ${dailyGoal}`;
+      const wordsLeft = Math.max(0, dailyGoal - wordsLearned);
+      document.getElementById("dailyGoalMessage").textContent = wordsLeft
+        ? `${wordsLeft} ${wordsLeft === 1 ? "word" : "words"} left today`
+        : "Daily goal complete — nice work!";
+      document.getElementById("progressFill").style.width = `${Math.min(100, Math.round((wordsLearned / dailyGoal) * 100))}%`;
+    }
+
+    function markWordLearnedToday(word) {
+      const normalizedWord = word.trim().toLocaleLowerCase();
+      if (!normalizedWord) return;
+      if (dailyProgress.date !== getLocalDateKey(new Date())) dailyProgress = getTodayProgress();
+      if (dailyProgress.words.includes(normalizedWord)) return;
+      dailyProgress.words.push(normalizedWord);
+      localStorage.setItem("vocabDailyProgress", JSON.stringify(dailyProgress));
+      renderDailyGoal();
+    }
+
+    function saveDailyGoal(value) {
+      if (!Number.isSafeInteger(value) || value < 1) {
+        document.getElementById("dailyGoalInput").value = dailyGoal;
+        return;
+      }
+      dailyGoal = value;
+      localStorage.setItem("vocabDailyGoal", dailyGoal);
+      renderDailyGoal();
+    }
+
+    function setDailyGoalFromInput() {
+      saveDailyGoal(Number(document.getElementById("dailyGoalInput").value));
+    }
+
+    function adjustDailyGoal(amount) {
+      saveDailyGoal(dailyGoal + amount);
+    }
+
+    function advanceDailyWord() {
+      if (!dailyWord) return;
+      if (hasCompletedDailyWord()) return;
+      if (!dailyWordRevealed) {
+        dailyWordRevealed = true;
+        renderDailyWord();
+        loadDailyWordDefinition();
+        return;
+      }
+
+      dailyWordCompletions.words.push(getDailyWordCompletionKey());
+      localStorage.setItem("vocabDailyWordCompletions", JSON.stringify(dailyWordCompletions));
+      learned++;
+      localStorage.setItem("vocabLearned", learned);
+      markWordLearnedToday(dailyWord.word);
+      updateStats();
+      renderDailyWord();
+      showToast("Today's word learned");
+    }
+
+    function startStudy() {
+      if (!cards.length) {
+        showToast("Download this level's words before practicing");
+        return;
+      }
+      showView("study");
+      currentCard = 0;
+      renderCard();
+    }
+
+    function renderCard() {
+      const card = cards[currentCard % cards.length];
+      document.getElementById("flashcard").classList.remove("flipped");
+      document.getElementById("frontWord").textContent = card.word;
+      document.getElementById("frontPronunciation").textContent = card.pronunciation || "";
+      document.getElementById("backDefinition").textContent = card.definition || "";
+      document.getElementById("backExample").textContent = card.example ? `“${card.example.replace(/[“”]/g, "")}”` : "";
+      document.getElementById("cardDefinitionStatus").textContent = "";
+      document.getElementById("retryCardDefinitionButton").hidden = true;
+      document.getElementById("cardPosition").textContent = `Card ${(currentCard % cards.length) + 1} of ${cards.length}`;
+    }
+
+    function flipCard() {
+      const flashcard = document.getElementById("flashcard");
+      flashcard.classList.toggle("flipped");
+      if (flashcard.classList.contains("flipped")) loadCurrentCardDefinition();
+    }
+
+    function speakWord(word) {
+      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+        showToast("Text-to-speech isn't supported here");
+        return;
+      }
+      const utterance = new SpeechSynthesisUtterance(word);
+      utterance.lang = "en-US";
+      utterance.rate = 0.9;
+      utterance.onerror = event => {
+        if (event.error !== "canceled" && event.error !== "interrupted") showToast("Couldn't play this word");
+      };
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentWord(event) {
+      event.stopPropagation();
+      speakWord(cards[currentCard % cards.length].word);
+    }
+
+    function nextCard(gotIt) {
+      if (gotIt) {
+        learned++;
+        localStorage.setItem("vocabLearned", learned);
+        markWordLearnedToday(cards[currentCard % cards.length].word);
+        updateStats();
+      }
+      currentCard++;
+      renderCard();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function updateStats() {
+      document.getElementById("totalWords").textContent = cards.length;
+      document.getElementById("learnedWords").textContent = learned;
+      document.getElementById("streakStat").textContent = "7";
+      document.getElementById("everydayCount").textContent = `${cards.length} cards`;
+      document.getElementById("levelDeckTitle").textContent = `${currentLevel} vocabulary`;
+      document.getElementById("levelDeckIcon").textContent = currentLevel.charAt(0);
+      document.getElementById("startPracticeButton").disabled = !cards.length;
+      document.getElementById("levelDeckButton").disabled = !cards.length;
+      document.getElementById("weekMessage").textContent = `You've learned ${learned} words so far.`;
+      renderDailyGoal();
+    }
+
+    document.getElementById("wordForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const newCard = {
+        word: document.getElementById("wordInput").value.trim(),
+        pronunciation: document.getElementById("pronunciationInput").value.trim(),
+        definition: document.getElementById("definitionInput").value.trim(),
+        example: document.getElementById("exampleInput").value.trim()
+      };
+      customCards.push(newCard);
+      localStorage.setItem("vocabCustomCards", JSON.stringify(customCards));
+      cards = [...levelCards[currentLevel], ...customCards];
+      event.target.reset();
+      updateStats();
+      showToast("Word saved");
+      showView("home");
+    });
+
+    renderLevel();
+    updateStats();
+    renderDailyWord();
+    downloadSelectedLevel(false);
+  </script>
+</body>
+</html>
