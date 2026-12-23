@@ -477,6 +477,10 @@
     .pronunciation { color: var(--muted); margin-bottom: 26px; }
     .definition { max-width: 340px; font-size: 21px; line-height: 1.45; }
     .example { color: var(--muted); font-family: Georgia, serif; font-style: italic; margin-top: 18px; }
+    .random-sentence-button { margin-top: 14px; }
+    .random-sentence { max-width: 340px; margin: 10px 0 0; color: var(--ink); font-size: 15px; line-height: 1.4; }
+    .sentence-credit { margin: 5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .sentence-credit a { color: var(--green); }
 
     .study-actions {
       display: grid;
@@ -699,6 +703,10 @@
             <div class="eyebrow">Definition</div>
             <div class="definition" id="backDefinition">A fortunate discovery made by chance.</div>
             <div class="example" id="backExample">“Finding that tiny cafe was pure serendipity.”</div>
+            <button class="text-button random-sentence-button" id="randomSentenceButton" type="button" onclick="loadRandomSentence(event)">Get a random sentence</button>
+            <p class="definition-status" id="randomSentenceStatus" role="status" aria-live="polite"></p>
+            <p class="random-sentence" id="randomSentence" hidden></p>
+            <p class="sentence-credit" id="randomSentenceCredit" hidden></p>
             <p class="definition-status" id="cardDefinitionStatus" role="status" aria-live="polite"></p>
             <button class="text-button definition-retry" id="retryCardDefinitionButton" type="button" onclick="retryCurrentDefinition()" hidden>Retry definition</button>
           </div>
@@ -764,6 +772,7 @@
     const CEFRJ_CSV_URL = "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/cefrj-vocabulary-profile-1.5.csv";
     const OCTANOVE_CSV_URL = "https://raw.githubusercontent.com/openlanguageprofiles/olp-en-cefrj/master/octanove-vocabulary-profile-c1c2-1.0.csv";
     const DICTIONARY_API_URL = "https://api.dictionaryapi.dev/api/v2/entries/en/";
+    const TATOEBA_SENTENCES_API_URL = "https://api.tatoeba.org/v1/sentences";
     const levelCards = {
       "Elementary": loadCachedLevelWords("Elementary"),
       "Intermediate": loadCachedLevelWords("Intermediate"),
@@ -797,6 +806,7 @@
     let studySessionRestored = false;
     let dailyWordRevealed = false;
     let vocabularyRequestId = 0;
+    let randomSentenceRequestId = 0;
     const storedDailyGoal = Number(localStorage.getItem("vocabDailyGoal"));
     let dailyGoal = Number.isSafeInteger(storedDailyGoal) && storedDailyGoal > 0 ? storedDailyGoal : 15;
 
@@ -1139,6 +1149,64 @@
       loadCurrentCardDefinition();
     }
 
+    async function loadRandomSentence(event) {
+      event.stopPropagation();
+      if (!cards.length) return;
+
+      const card = cards[currentCard % cards.length];
+      const requestId = ++randomSentenceRequestId;
+      const button = document.getElementById("randomSentenceButton");
+      const status = document.getElementById("randomSentenceStatus");
+      const sentenceElement = document.getElementById("randomSentence");
+      button.disabled = true;
+      status.textContent = "Finding a sentence…";
+
+      try {
+        const params = new URLSearchParams({
+          q: card.word,
+          lang: "eng",
+          sort: "random",
+          limit: "30",
+          is_orphan: "no",
+          is_unapproved: "no"
+        });
+        const response = await fetch(`${TATOEBA_SENTENCES_API_URL}?${params}`);
+        if (!response.ok) throw new Error(`Sentence service returned HTTP ${response.status}.`);
+        const result = await response.json();
+        const sentences = Array.isArray(result.data)
+          ? result.data.filter(sentence => sentence && Number.isSafeInteger(sentence.id) && typeof sentence.text === "string")
+          : [];
+        if (!sentences.length) throw new Error("No example sentences were found for this word.");
+
+        if (requestId !== randomSentenceRequestId || cards[currentCard % cards.length] !== card) return;
+        const alternatives = sentences.filter(sentence => !card.randomSentence || sentence.id !== card.randomSentence.id);
+        const choices = alternatives.length ? alternatives : sentences;
+        const sentence = choices[Math.floor(Math.random() * choices.length)];
+        card.randomSentence = sentence;
+        sentenceElement.textContent = `“${sentence.text}”`;
+        sentenceElement.hidden = false;
+
+        const credit = document.getElementById("randomSentenceCredit");
+        credit.replaceChildren();
+        const link = document.createElement("a");
+        link.href = `https://tatoeba.org/en/sentences/show/${sentence.id}`;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.textContent = "Tatoeba";
+        credit.append(link, document.createTextNode(` · ${sentence.owner || "Community contributor"} · ${sentence.license || "License not specified"}`));
+        credit.hidden = false;
+        button.textContent = "Another sentence";
+        status.textContent = "";
+      } catch (error) {
+        if (requestId !== randomSentenceRequestId || cards[currentCard % cards.length] !== card) return;
+        status.textContent = error.message === "No example sentences were found for this word."
+          ? "No example sentences were found for this word."
+          : "Couldn't load a sentence. Check your connection and try again.";
+      } finally {
+        if (requestId === randomSentenceRequestId) button.disabled = false;
+      }
+    }
+
     function renderLevel() {
       document.querySelectorAll(".level-option").forEach(button => {
         button.setAttribute("aria-pressed", String(button.dataset.level === currentLevel));
@@ -1271,11 +1339,29 @@
 
     function renderCard() {
       const card = cards[currentCard % cards.length];
+      randomSentenceRequestId++;
       document.getElementById("flashcard").classList.remove("flipped");
       document.getElementById("frontWord").textContent = card.word;
       document.getElementById("frontPronunciation").textContent = card.pronunciation || "";
       document.getElementById("backDefinition").textContent = card.definition || "";
       document.getElementById("backExample").textContent = card.example ? `“${card.example.replace(/[“”]/g, "")}”` : "";
+      const randomSentence = document.getElementById("randomSentence");
+      randomSentence.textContent = card.randomSentence ? `“${card.randomSentence.text}”` : "";
+      randomSentence.hidden = !card.randomSentence;
+      const randomSentenceCredit = document.getElementById("randomSentenceCredit");
+      randomSentenceCredit.replaceChildren();
+      if (card.randomSentence) {
+        const link = document.createElement("a");
+        link.href = `https://tatoeba.org/en/sentences/show/${card.randomSentence.id}`;
+        link.target = "_blank";
+        link.rel = "noreferrer";
+        link.textContent = "Tatoeba";
+        randomSentenceCredit.append(link, document.createTextNode(` · ${card.randomSentence.owner || "Community contributor"} · ${card.randomSentence.license || "License not specified"}`));
+      }
+      randomSentenceCredit.hidden = !card.randomSentence;
+      document.getElementById("randomSentenceButton").disabled = false;
+      document.getElementById("randomSentenceButton").textContent = card.randomSentence ? "Another sentence" : "Get a random sentence";
+      document.getElementById("randomSentenceStatus").textContent = "";
       document.getElementById("cardDefinitionStatus").textContent = "";
       document.getElementById("retryCardDefinitionButton").hidden = true;
       document.getElementById("cardPosition").textContent = `Card ${(currentCard % cards.length) + 1} of ${cards.length}`;
